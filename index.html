@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cloud-Based Reliability Dashboard - Production-grade SRE monitoring with chaos engineering capabilities">
+    <meta name="author" content="PIRVEEN S S">
+    <title>Reliability Sentinel | Cloud SRE Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- ========== LOGIN PAGE ========== -->
+    <div id="login-page">
+        <div class="login-card">
+            <h1>🛡️ Reliability Sentinel</h1>
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 24px;">
+                Cloud SRE Monitoring Dashboard
+            </p>
+
+            <form onsubmit="event.preventDefault(); handleLogin();">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" autocomplete="username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" required>
+                </div>
+
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+
+            <p class="error-msg" id="error-msg">❌ Invalid credentials. Please try again.</p>
+        </div>
+    </div>
+
+    <!-- ========== DASHBOARD PAGE ========== -->
+    <div id="dashboard-page">
+        
+        <!-- Navigation Bar -->
+        <nav class="navbar">
+            <h2 style="margin: 0;">☁️ Reliability Sentinel</h2>
+            <button onclick="logout()" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 8px 16px; border-radius: 6px; color: white; cursor: pointer; transition: all 0.2s;" 
+                    onmouseover="this.style.background='rgba(255,255,255,0.15)'" 
+                    onmouseout="this.style.background='rgba(255,255,255,0.1)'">
+                🚪 Logout
+            </button>
+        </nav>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            
+            <!-- Key Metrics Cards -->
+            <div class="status-card">
+                <div class="label">Active Incidents</div>
+                <div class="value" style="color: var(--danger);">3</div>
+            </div>
+
+            <div class="status-card">
+                <div class="label">SLO Status</div>
+                <div class="value" style="color: var(--success);">99.8%</div>
+            </div>
+
+            <div class="status-card">
+                <div class="label">Uptime (24h)</div>
+                <div class="value" style="color: var(--accent-color);">23.9h</div>
+            </div>
+
+            <div class="status-card">
+                <div class="label">Avg Response</div>
+                <div class="value" style="color: var(--text-primary);" id="latency-val">42ms</div>
+            </div>
+
+            <!-- Section: Incident Feed -->
+            <h3 class="section-title">🚨 Live Incident Feed</h3>
+
+            <div class="incident-feed">
+                <h4 style="margin-bottom: 16px; color: var(--text-primary);">Active Issues</h4>
+                
+                <div class="incident-item">
+                    <div>
+                        <strong>K8s Node Pressure</strong><br>
+                        <small style="color: var(--text-secondary);">US-WEST-2 • Search API</small>
+                    </div>
+                    <span class="badge badge-high">MAJOR</span>
+                </div>
+
+                <div class="incident-item">
+                    <div>
+                        <strong>Kafka Consumer Lag</strong><br>
+                        <small style="color: var(--text-secondary);">EU-CENTRAL-1 • Analytics</small>
+                    </div>
+                    <span class="badge badge-high">CRITICAL</span>
+                </div>
+
+                <div class="incident-item">
+                    <div>
+                        <strong>Auth Token Expiry Bug</strong><br>
+                        <small style="color: var(--text-secondary);">GLOBAL • IAM Service</small>
+                    </div>
+                    <span class="badge badge-mid">MAJOR</span>
+                </div>
+            </div>
+
+            <!-- Section: SLO Monitoring -->
+            <div class="slo-section">
+                <h4 style="margin-bottom: 16px; color: var(--text-primary);">📊 SLO Tracking</h4>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--text-secondary);">API Error Rate</span>
+                        <span style="color: var(--success);">0.2%</span>
+                    </div>
+                    <div style="height: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; overflow: hidden;">
+                        <div style="width: 2%; height: 100%; background: linear-gradient(to right, var(--success), #059669);"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <span style="color: var(--text-secondary);">Compute Capacity</span>
+                        <span style="color: var(--warning);">78%</span>
+                    </div>
+                    <div style="height: 8px; background: rgba(0,0,0,0.3); border-radius: 4px; overflow: hidden;">
+                        <div style="width: 78%; height: 100%; background: linear-gradient(to right, var(--warning), #d97706);"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px;">
+                    <div style="color: var(--text-secondary); margin-bottom: 8px;">Latency Sparkline</div>
+                    <div id="latency-spark" class="sparkline-container"></div>
+                </div>
+            </div>
+
+            <!-- Section: Regional Health Map -->
+            <h3 class="section-title">🌍 Regional Health Map</h3>
+
+            <div class="region-grid">
+                <div class="region-card" id="reg-use1">
+                    <span class="dot dot-online"></span>
+                    <strong>US-EAST-1</strong>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Virginia</div>
+                </div>
+
+                <div class="region-card" id="reg-usw2">
+                    <span class="dot dot-online"></span>
+                    <strong>US-WEST-2</strong>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Oregon</div>
+                </div>
+
+                <div class="region-card" id="reg-euc1">
+                    <span class="dot dot-online"></span>
+                    <strong>EU-CENTRAL-1</strong>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Frankfurt</div>
+                </div>
+
+                <div class="region-card" id="reg-aps1">
+                    <span class="dot dot-online"></span>
+                    <strong>AP-SOUTH-1</strong>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">Mumbai</div>
+                </div>
+
+                <div class="region-card" id="reg-sae1">
+                    <span class="dot dot-online"></span>
+                    <strong>SA-EAST-1</strong>
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">São Paulo</div>
+                </div>
+            </div>
+
+            <!-- Section: Chaos Engineering & Tools -->
+            <h3 class="section-title">⚡ Chaos Engineering Tools</h3>
+
+            <div class="tools-panel">
+                <h4 style="margin-bottom: 12px; color: var(--text-primary); font-size: 14px;">Chaos Simulator</h4>
+                <button class="chaos-btn" onclick="triggerChaos()">🔥 Trigger Chaos</button>
+                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
+                    Inject random failures to test resilience
+                </p>
+            </div>
+
+            <!-- Cost Optimization Card 1 -->
+            <div class="cost-card">
+                <div style="color: var(--text-secondary); font-size: 12px;">Cluster Efficiency</div>
+                <div style="font-size: 24px; font-weight: 700; margin-top: 8px; color: var(--success);">87%</div>
+                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
+                    Above target threshold
+                </p>
+            </div>
+
+            <!-- Cost Optimization Card 2 -->
+            <div class="cost-card">
+                <div style="color: var(--text-secondary); font-size: 12px;">Potential Savings</div>
+                <div style="font-size: 24px; font-weight: 700; margin-top: 8px; color: var(--success);">$2.4K</div>
+                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
+                    /month via rightsizing
+                </p>
+            </div>
+
+            <!-- Cost Optimization Card 3 -->
+            <div class="cost-card">
+                <div style="color: var(--text-secondary); font-size: 12px;">Idle Resources</div>
+                <div style="font-size: 24px; font-weight: 700; margin-top: 8px; color: var(--warning);">12</div>
+                <p style="font-size: 11px; color: var(--text-secondary); margin-top: 8px;">
+                    instances detected
+                </p>
+            </div>
+
+            <!-- Section: Automated Remediation Log -->
+            <h3 class="section-title">🤖 Automated Remediation Log</h3>
+
+            <div class="remediation-log" id="remediation-log">
+                <div class="log-entry">
+                    <span class="timestamp">[12:34:56]</span> System initialized. Monitoring active.
+                </div>
+            </div>
+
+        </main>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
